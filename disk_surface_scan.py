@@ -29,7 +29,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 APP_TITLE = "空间透镜 · SpaceLens"
-APP_VERSION = "4.1.2"   # 修复缩略图偶发重影（put幂等）
+APP_VERSION = "4.1.6"   # 记住上次窗口大小，下次按该尺寸开窗
 # ★ 什么时候才加版本号：
 #   加 —— 用户能感知的功能/行为变了（新功能、修好一个真影响使用的 bug、性能明显变化）
 #   不加 —— 纯文案、样式微调、日志整理、只改注释；这种直接覆盖同版本号的包就行

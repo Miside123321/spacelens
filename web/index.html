@@ -5623,6 +5623,18 @@ async function enter(){
   loadRank();
   setTimeout(moveBar, 60);
 }
+// 记住窗口大小：拖动/缩放后防抖回传宽高，下次启动按这个尺寸开窗
+let _rszT = null;
+function saveWinSize(){
+  const w = Math.round(window.outerWidth), h = Math.round(window.outerHeight);
+  if(!w || !h) return;
+  api('/api/act?act=setpref&arg=windowW=' + w);
+  api('/api/act?act=setpref&arg=windowH=' + h);
+}
+window.addEventListener('resize', () => {
+  if(_rszT) clearTimeout(_rszT);
+  _rszT = setTimeout(saveWinSize, 300);
+});
 (async function boot(){
   // 设置要先读回来再渲染，否则第一屏的条形会按默认值画，读完之后不刷新就对不上
   try{

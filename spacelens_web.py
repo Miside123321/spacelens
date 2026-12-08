@@ -143,7 +143,9 @@ PREFS = {"dupMediaOnly": True,        # 重复识别只找图片和视频（默�
          "viewMode": "list",         # list = 卡片列表（默认）；grid = 方块平铺
          "barScale": "gamma",        # gamma = 压缩刻度（默认）；linear = 真实比例
          "memPage": False,            # 内存卡片页：默认关（它要每秒采样，关掉就零开销）
-         "theme": "auto"}             # 外观：auto = 跟随系统（默认）；dark / light
+         "theme": "auto",             # 外观：auto = 跟随系统（默认）；dark / light
+         "windowW": 1360,             # 上次窗口宽度（--window-size 用）
+         "windowH": 900}              # 上次窗口高度
 
 
 def _load_prefs():
@@ -196,6 +198,13 @@ def do_setpref(kv):
         return "视图只能是 list 或 grid"
     if k == "theme" and v not in ("auto", "dark", "light"):
         return "外观只能是 auto / dark / light"
+    if k in ("windowW", "windowH"):
+        try:
+            v = int(float(v))
+        except (TypeError, ValueError):
+            return "窗口尺寸必须是数字"
+        if not (700 <= v <= 4000):
+            return "窗口尺寸超出允许范围（700~4000）"
     with LOCK:
         PREFS[k] = v
     _save_prefs()
@@ -3814,9 +3823,18 @@ def main():
         except OSError:
             pass
         try:
+            # 记住上次窗口大小：ui.json 里存的 windowW/windowH，非法就退回默认
+            def _win_dim(key, dflt):
+                try:
+                    n = int(PREFS.get(key, dflt))
+                    return n if 700 <= n <= 4000 else dflt
+                except (TypeError, ValueError):
+                    return dflt
+            win_size = "--window-size=%d,%d" % (_win_dim("windowW", 1360),
+                                                 _win_dim("windowH", 900))
             proc = subprocess.Popen([
                 exe, "--app=" + url,
-                "--window-size=1360,900",
+                win_size,
                 "--user-data-dir=" + prof,
                 "--no-first-run", "--no-default-browser-check",
                 # 别让浏览器关窗后还在后台驻留（驻留会让下次启动又被交接，生命周期更难判）
